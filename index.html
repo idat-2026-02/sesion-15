@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 15: CSS Avanzado, Especificidad y Posicionamiento — IDAT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        idatYellow: '#FFC820',
+                        idatDark: '#111827',
+                        idatMuted: '#4B5563',
+                        idatLight: '#F3F4F6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Transiciones de opacidad y escala para diapositivas fluidas */
+        .slide-container {
+            perspective: 1000px;
+        }
+
+        .slide {
+            transition: all 0.4s ease-in-out;
+            opacity: 0;
+            transform: scale(0.99) translateY(4px);
+            display: none;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Estilos de barra de scroll personalizados */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #FFC820;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-idatDark font-sans h-screen flex flex-col justify-between overflow-hidden select-none">
+
+    <!-- Header Corporativo Superior (Altura Fija) -->
+    <header
+        class="bg-idatDark text-white px-6 md:px-12 py-3 flex items-center justify-between border-b-4 border-idatYellow shadow-md h-[72px] flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="bg-idatYellow text-idatDark font-black px-3 py-1 rounded text-lg tracking-wider">IDAT</div>
+            <div class="h-6 w-[1px] bg-gray-600 hidden md:block"></div>
+            <div class="hidden md:block">
+                <span class="text-xs text-idatYellow font-bold tracking-widest block uppercase">Desarrollo Web: HTML &
+                    CSS</span>
+                <span class="text-sm font-semibold">Sesión 15: CSS Avanzado, Especificidad y Posicionamiento</span>
+            </div>
+        </div>
+        <div class="text-right text-xs md:text-sm font-medium text-gray-300">
+            Docente: <strong class="text-idatYellow">Ing. Jhon Chavez</strong>
+        </div>
+    </header>
+
+    <!-- Área Principal de Diapositivas (Se adapta al 100% del alto restante) -->
+    <main class="flex-1 p-4 md:p-6 overflow-hidden flex items-center justify-center">
+        <div class="w-full max-w-6xl h-full flex items-stretch justify-center slide-container">
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 1: Portada (Sesión 15 + Docente) -->
+            <!-- ============================================== -->
+            <div id="slide-1"
+                class="slide active w-full bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden flex-col md:flex-row h-full">
+                <!-- Panel Izquierdo Amarillo -->
+                <div
+                    class="md:w-5/12 bg-idatYellow p-8 md:p-12 flex flex-col justify-between relative overflow-hidden h-full flex-shrink-0">
+                    <div class="absolute -right-16 -top-16 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+                    <div>
+                        <span
+                            class="bg-idatDark text-idatYellow font-black px-4 py-1.5 rounded-full text-xs tracking-widest uppercase">SESIÓN
+                            15</span>
+                        <h1 class="text-4xl md:text-5xl font-black text-idatDark mt-6 leading-tight">CSS Avanzado</h1>
+                        <p class="text-idatDark/80 font-medium mt-3 text-sm md:text-base">Dominando la cascada,
+                            especificidad de selectores y la arquitectura de posicionamiento.</p>
+                    </div>
+                    <div class="border-t border-idatDark/20 pt-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-idatDark/60 block">Facilitador del
+                            curso:</span>
+                        <span class="text-xl font-extrabold text-idatDark block mt-1">Ing. Jhon Chavez</span>
+                        <span
+                            class="text-xs font-semibold bg-idatDark/10 text-idatDark px-2 py-0.5 rounded mt-2 inline-block">IDAT
+                            © 2026</span>
+                    </div>
+                </div>
+                <!-- Panel Derecho de Información -->
+                <div
+                    class="md:w-7/12 p-8 md:p-12 flex flex-col justify-center bg-radial-at-tr from-gray-50 to-white h-full overflow-y-auto">
+                    <h2 class="text-2xl md:text-3xl font-bold text-idatDark mb-4">¿Cuál es el reto de hoy?</h2>
+                    <p class="text-gray-600 mb-8 leading-relaxed text-sm md:text-base">
+                        Aprenderemos cómo el navegador resuelve conflictos estéticos mediante el algoritmo de la Cascada
+                        y la Especificidad de Selectores. Además, controlaremos de forma absoluta el espacio rompiendo
+                        el flujo natural del documento con las propiedades de Posicionamiento.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-idatLight p-5 rounded-2xl border border-gray-200 flex flex-col justify-between">
+                            <div>
+                                <span class="text-3xl mb-2 block">🎯</span>
+                                <h3 class="font-bold text-sm md:text-base text-idatDark">Cascada y Algoritmos</h3>
+                                <p class="text-xs text-idatMuted mt-1">Descubre las reglas de juego: Origen,
+                                    Especificidad y Orden de aparición.</p>
+                            </div>
+                        </div>
+                        <div class="bg-idatLight p-5 rounded-2xl border border-gray-200 flex flex-col justify-between">
+                            <div>
+                                <span class="text-3xl mb-2 block">📍</span>
+                                <h3 class="font-bold text-sm md:text-base text-idatDark">Posicionamiento</h3>
+                                <p class="text-xs text-idatMuted mt-1">Control espacial absoluto con Relative, Absolute,
+                                    Fixed y Sticky.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 2: Agenda de la Sesión -->
+            <!-- ============================================== -->
+            <div id="slide-2"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col justify-between h-full">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">PLAN DE
+                                TRABAJO</span>
+                            <h2 class="text-2xl font-black text-idatDark uppercase tracking-tight">Temario de la Sesión
+                            </h2>
+                        </div>
+                        <p class="text-sm text-idatMuted mb-6">Un viaje técnico diseñado para adquirir control total
+                            sobre la maquetación y jerarquía estética de tus proyectos.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div
+                                class="flex gap-4 p-5 rounded-2xl bg-idatLight border-l-4 border-idatYellow items-start">
+                                <span class="font-extrabold text-idatYellow text-2xl leading-none">01</span>
+                                <div>
+                                    <h3 class="font-bold text-sm md:text-base text-idatDark">Selectores Combinadores
+                                        Avanzados</h3>
+                                    <p class="text-xs text-idatMuted mt-1">Sintaxis de selección de hijos directos
+                                        (`>`), adyacentes (`+`) y hermanos generales (`~`).</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-5 rounded-2xl bg-idatLight border-l-4 border-idatDark items-start">
+                                <span class="font-extrabold text-idatDark text-2xl leading-none">02</span>
+                                <div>
+                                    <h3 class="font-bold text-sm md:text-base text-idatDark">Matemática de la
+                                        Especificidad</h3>
+                                    <p class="text-xs text-idatMuted mt-1">Aprende a calcular el peso exacto de las
+                                        reglas: inline, IDs, clases y elementos.</p>
+                                </div>
+                            </div>
+                            <div
+                                class="flex gap-4 p-5 rounded-2xl bg-idatLight border-l-4 border-idatYellow items-start">
+                                <span class="font-extrabold text-idatYellow text-2xl leading-none">03</span>
+                                <div>
+                                    <h3 class="font-bold text-sm md:text-base text-idatDark">Contextos de Coordenadas
+                                    </h3>
+                                    <p class="text-xs text-idatMuted mt-1">Cómo relative y absolute cooperan para
+                                        posicionar elementos con precisión pixel.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-5 rounded-2xl bg-idatLight border-l-4 border-idatDark items-start">
+                                <span class="font-extrabold text-idatDark text-2xl leading-none">04</span>
+                                <div>
+                                    <h3 class="font-bold text-sm md:text-base text-idatDark">Maquetación Sticky y Fixed
+                                    </h3>
+                                    <p class="text-xs text-idatMuted mt-1">Interfaces modernas: barras de navegación
+                                        flotantes y menús de contacto persistentes.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-xs text-idatMuted flex-shrink-0">
+                        <span>Teoría + Laboratorio Práctico</span>
+                        <span class="font-semibold text-idatDark">IDAT - Excelencia Académica</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 3: Cascada y Especificidad (Teoría) -->
+            <!-- ============================================== -->
+            <div id="slide-3"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col justify-between h-full">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">TEORÍA
+                                    CLAVE</span>
+                                <h2 class="text-2xl font-black text-idatDark uppercase tracking-tight">El Algoritmo de
+                                    la Cascada</h2>
+                            </div>
+                            <span class="text-xs text-idatMuted font-bold uppercase">Especificidad</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch mt-4">
+                            <div class="md:col-span-5 flex flex-col justify-center pr-2">
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed mb-3">
+                                    Cuando múltiples reglas CSS apuntan al mismo elemento, el navegador resuelve el
+                                    conflicto evaluando tres criterios en estricto orden de prioridad:
+                                </p>
+                                <ol class="space-y-2.5 text-xs md:text-sm text-idatDark font-medium">
+                                    <li class="bg-gray-50 p-2.5 rounded border-l-4 border-idatYellow">
+                                        <strong>1. Importancia (!important):</strong> Fuerza la prioridad máxima pero
+                                        rompe la arquitectura del código. ¡Úsalo solo en emergencias!
+                                    </li>
+                                    <li class="bg-gray-50 p-2.5 rounded border-l-4 border-idatDark">
+                                        <strong>2. Especificidad:</strong> El "peso" matemático del selector según su
+                                        precisión de coincidencia.
+                                    </li>
+                                    <li class="bg-gray-50 p-2.5 rounded border-l-4 border-idatMuted">
+                                        <strong>3. Orden de lectura:</strong> A igual especificidad, prevalece siempre
+                                        la última regla escrita abajo.
+                                    </li>
+                                </ol>
+                            </div>
+                            <div
+                                class="md:col-span-7 bg-idatDark text-gray-100 rounded-2xl p-6 font-mono text-xs md:text-sm overflow-auto custom-scrollbar shadow-inner relative flex flex-col justify-center min-h-[220px]">
+                                <div
+                                    class="absolute right-3 top-3 text-[10px] text-gray-400 bg-gray-800 px-2 py-0.5 rounded font-sans uppercase">
+                                    Cálculo de Pesos</div>
+
+                                <div class="space-y-4">
+                                    <p class="text-xs text-gray-400">La especificidad se evalúa en cuatro grupos
+                                        independientes (A, B, C, D):</p>
+
+                                    <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold text-idatDark">
+                                        <div class="bg-red-200 p-2 rounded">
+                                            <span class="block text-red-800">Inline</span>
+                                            <span class="text-sm md:text-base">1.0.0.0</span>
+                                        </div>
+                                        <div class="bg-yellow-200 p-2 rounded">
+                                            <span class="block text-yellow-800">IDs (#)</span>
+                                            <span class="text-sm md:text-base">0.1.0.0</span>
+                                        </div>
+                                        <div class="bg-blue-200 p-2 rounded">
+                                            <span class="block text-blue-800">Clases (.)</span>
+                                            <span class="text-sm md:text-base">0.0.1.0</span>
+                                        </div>
+                                        <div class="bg-green-200 p-2 rounded">
+                                            <span class="block text-green-800">Etiqueta</span>
+                                            <span class="text-sm md:text-base">0.0.0.1</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-xs space-y-1 text-yellow-300 border-t border-gray-700 pt-3">
+                                        <div><code>h1</code> <span class="text-gray-400">➔ peso:</span> 0.0.0.1</div>
+                                        <div><code>.tarjeta h1</code> <span class="text-gray-400">➔ peso:</span> 0.0.1.1
+                                            <span class="text-green-400">(¡Gana a h1!)</span></div>
+                                        <div><code>#main-title</code> <span class="text-gray-400">➔ peso:</span> 0.1.0.0
+                                            <span class="text-green-400">(¡Superior!)</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="text-xs text-idatMuted border-t border-gray-100 pt-3 flex justify-between flex-shrink-0">
+                        <span>Dato clave: El selector universal (*) tiene un peso de 0.0.0.0.</span>
+                        <span>Motor de Renderizado</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 4: Ejemplo 1 - Selectores Combinadores -->
+            <!-- ============================================== -->
+            <div id="slide-4"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col h-full justify-between">
+                    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">EJEMPLO
+                                1</span>
+                            <h2 class="text-xl font-black text-idatDark uppercase tracking-tight">Combinadores y
+                                Selección Selectiva</h2>
+                        </div>
+                        <button onclick="toggleExample('example-combinators')"
+                            class="text-xs bg-idatDark text-white px-4 py-1.5 rounded-full font-bold hover:bg-idatYellow hover:text-idatDark transition-all">
+                            💻 Alternar Código / Vista Previa
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch flex-1 min-h-0 my-2">
+                        <!-- Columna Izquierda: Instrucciones e interactivos -->
+                        <div class="text-sm flex flex-col justify-between">
+                            <div>
+                                <p class="text-idatMuted leading-relaxed mb-4 text-xs md:text-sm">
+                                    Utiliza los selectores de relación para evitar abusar de clases adicionales en tu
+                                    marcado HTML. Haz clic en las reglas de abajo para ver a qué elementos seleccionas
+                                    en vivo:
+                                </p>
+
+                                <div class="space-y-2">
+                                    <button onclick="highlightCombinator('child')"
+                                        class="w-full text-left p-2.5 rounded-xl border border-gray-200 hover:border-idatYellow transition-all bg-gray-50 flex justify-between items-center text-xs">
+                                        <div>
+                                            <code class="font-bold text-idatDark">.contenedor > p</code>
+                                            <span class="block text-gray-500 mt-0.5">Selecciona solo hijos
+                                                directos</span>
+                                        </div>
+                                        <span
+                                            class="bg-idatDark text-idatYellow text-[10px] px-2 py-0.5 rounded font-bold uppercase">Probar</span>
+                                    </button>
+                                    <button onclick="highlightCombinator('sibling')"
+                                        class="w-full text-left p-2.5 rounded-xl border border-gray-200 hover:border-idatYellow transition-all bg-gray-50 flex justify-between items-center text-xs">
+                                        <div>
+                                            <code class="font-bold text-idatDark">h3 + p</code>
+                                            <span class="block text-gray-500 mt-0.5">Hermano adyacente inmediato</span>
+                                        </div>
+                                        <span
+                                            class="bg-idatDark text-idatYellow text-[10px] px-2 py-0.5 rounded font-bold uppercase">Probar</span>
+                                    </button>
+                                    <button onclick="highlightCombinator('reset')"
+                                        class="w-full text-center p-2 rounded-lg border border-transparent bg-gray-200 text-idatDark hover:bg-gray-300 transition-all text-xs font-bold">
+                                        Limpiar selección
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Contenedor interactivo -->
+                        <div
+                            class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm flex flex-col bg-white h-full min-h-[340px] md:h-auto">
+                            <div
+                                class="bg-gray-100 px-4 py-2 flex justify-between items-center border-b border-gray-200">
+                                <span id="label-combinators" class="text-xs font-bold text-idatDark">Vista Previa
+                                    Interactiva</span>
+                                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            </div>
+
+                            <div
+                                class="p-4 flex-1 overflow-auto custom-scrollbar flex items-center justify-center bg-gray-50/50">
+                                <!-- VISTA PREVIA -->
+                                <div id="preview-combinators" class="w-full space-y-4">
+                                    <div class="bg-white border border-gray-200 p-4 rounded-xl shadow-sm space-y-2 text-xs text-idatDark"
+                                        id="demo-box-combinators">
+                                        <div class="p-3 border rounded-lg bg-gray-50" id="cont-parent">
+                                            <h3 class="font-bold text-sm text-idatDark mb-1" id="cont-h3">Título de
+                                                Sección (h3)</h3>
+                                            <p class="text-gray-600" id="cont-p1">Párrafo hermano inmediato del h3 (h3 +
+                                                p).</p>
+                                            <p class="text-gray-600" id="cont-p2">Párrafo no inmediato.</p>
+                                            <div class="border p-2 rounded bg-white mt-2">
+                                                <p class="text-gray-400 italic" id="cont-p3">Párrafo nieto (dentro de un
+                                                    div interno, no es hijo directo de .contenedor).</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- CÓDIGO HTML/CSS -->
+                                <div id="code-combinators"
+                                    class="hidden w-full h-full font-mono text-xs text-yellow-400 bg-idatDark p-4 rounded-xl overflow-auto custom-scrollbar">
+                                    <pre><span class="text-gray-400">&lt;!-- Estructura HTML --&gt;</span>
+&lt;<span class="text-blue-400">div</span> <span class="text-green-400">class</span>="<span class="text-white">contenedor</span>"&gt;
+  &lt;<span class="text-blue-400">h3</span>&gt;Título de Sección&lt;/<span class="text-blue-400">h3</span>&gt;
+  &lt;<span class="text-blue-400">p</span>&gt;Párrafo inmediato hermano.&lt;/<span class="text-blue-400">p</span>&gt;
+  &lt;<span class="text-blue-400">p</span>&gt;Otro párrafo.&lt;/<span class="text-blue-400">p</span>&gt;
+  &lt;<span class="text-blue-400">div</span>&gt;
+    &lt;<span class="text-blue-400">p</span>&gt;Párrafo nieto.&lt;/<span class="text-blue-400">p</span>&gt;
+  &lt;/<span class="text-blue-400">div</span>&gt;
+&lt;/<span class="text-blue-400">div</span>&gt;
+
+<span class="text-gray-400">/* Hoja de Estilos CSS */</span>
+<span class="text-blue-400">.contenedor &gt; p</span> {
+  <span class="text-green-400">border-left: 3px solid #FFC820;</span>
+  <span class="text-green-400">padding-left: 8px;</span>
+}
+
+<span class="text-blue-400">h3 + p</span> {
+  <span class="text-green-400">font-weight: bold;</span>
+  <span class="text-green-400">color: #111827;</span>
+}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 5: Ejemplo 2 - Sandbox Especificidad -->
+            <!-- ============================================== -->
+            <div id="slide-5"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col h-full justify-between">
+                    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">EJEMPLO
+                                2</span>
+                            <h2 class="text-xl font-black text-idatDark uppercase tracking-tight">Calculadora de
+                                Especificidad Activa</h2>
+                        </div>
+                        <span class="text-xs text-idatMuted font-bold uppercase">Laboratorio</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch flex-1 min-h-0 my-2">
+                        <!-- Izquierda: Controles del Experimento -->
+                        <div class="text-sm flex flex-col justify-between">
+                            <div>
+                                <p class="text-idatMuted leading-relaxed mb-4 text-xs md:text-sm">
+                                    <strong>Simula una colisión de estilos:</strong> Selecciona qué reglas CSS activar
+                                    en paralelo. El navegador aplicará únicamente el color con mayor peso matemático de
+                                    especificidad, sin importar el orden de escritura.
+                                </p>
+
+                                <div class="space-y-2">
+                                    <button id="spec-btn-tag" onclick="toggleSpecificity('tag')"
+                                        class="w-full text-left p-2.5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-all flex justify-between items-center">
+                                        <span class="font-mono text-xs">p { color: red; }</span>
+                                        <span
+                                            class="text-[10px] bg-green-100 text-green-800 font-bold px-2 py-0.5 rounded">Etiqueta
+                                            (0.0.0.1)</span>
+                                    </button>
+
+                                    <button id="spec-btn-class" onclick="toggleSpecificity('class')"
+                                        class="w-full text-left p-2.5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-all flex justify-between items-center">
+                                        <span class="font-mono text-xs">.texto-alerta { color: orange; }</span>
+                                        <span
+                                            class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded">Clase
+                                            (0.0.1.0)</span>
+                                    </button>
+
+                                    <button id="spec-btn-id" onclick="toggleSpecificity('id')"
+                                        class="w-full text-left p-2.5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-all flex justify-between items-center">
+                                        <span class="font-mono text-xs">#texto-primario { color: green; }</span>
+                                        <span
+                                            class="text-[10px] bg-yellow-100 text-yellow-800 font-bold px-2 py-0.5 rounded">ID
+                                            (0.1.0.0)</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="bg-idatDark text-white p-3 rounded-2xl text-xs mt-3 flex justify-between items-center">
+                                <span>Color Ganador:</span>
+                                <strong class="text-idatYellow uppercase font-black"
+                                    id="winner-rule-label">Ninguna</strong>
+                            </div>
+                        </div>
+
+                        <!-- Derecha: El contenedor del renderizado simulado -->
+                        <div
+                            class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm flex flex-col bg-white h-full min-h-[340px] md:h-auto">
+                            <div
+                                class="bg-gray-100 px-4 py-2 flex justify-between items-center border-b border-gray-200">
+                                <span class="text-xs font-bold text-idatDark">Vista en Tiempo Real del Navegador</span>
+                                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            </div>
+
+                            <div class="p-6 flex-1 flex flex-col justify-center items-center bg-gray-50/50">
+                                <div id="sandbox-container"
+                                    class="bg-white p-6 rounded-2xl shadow-md border border-gray-100 text-center w-full max-w-xs transition-all">
+                                    <p id="target-paragraph" class="text-base font-black transition-all duration-300">
+                                        ¡Maquetación Profesional en IDAT!
+                                    </p>
+                                    <p class="text-[10px] text-idatMuted mt-2">Observa cómo reacciona el texto al
+                                        prender múltiples estilos de manera simultánea.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 6: El Modelo de Posicionamiento (Teoría) -->
+            <!-- ============================================== -->
+            <div id="slide-6"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col justify-between h-full">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">MAQUETACIÓN</span>
+                                <h2 class="text-2xl font-black text-idatDark uppercase tracking-tight">El Universo de
+                                    "position"</h2>
+                            </div>
+                            <span class="text-xs text-idatMuted font-bold uppercase">Coordenadas</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch mt-2">
+                            <div class="md:col-span-5 flex flex-col justify-center pr-2">
+                                <p class="text-xs md:text-sm text-gray-600 leading-relaxed mb-4">
+                                    Por defecto, todos los elementos se renderizan uno tras de otro siguiendo el orden
+                                    del documento (<code>static</code>). Al alterar la propiedad <code>position</code>
+                                    activamos las coordenadas direccionales: <code>top</code>, <code>bottom</code>,
+                                    <code>left</code>, <code>right</code> y <code>z-index</code>.
+                                </p>
+                                <div class="space-y-1.5 text-xs text-idatDark font-medium">
+                                    <div class="p-2 bg-gray-50 rounded border-l-2 border-idatDark">
+                                        <strong>Relative:</strong> Desplaza el elemento de forma física sin alterar el
+                                        espacio original que ocupaba en el flujo.
+                                    </div>
+                                    <div class="p-2 bg-gray-50 rounded border-l-2 border-idatYellow">
+                                        <strong>Absolute:</strong> Retira por completo al elemento del flujo. Se
+                                        posiciona respecto a su ancestro contenedor más cercano con posición distinta a
+                                        estática.
+                                    </div>
+                                    <div class="p-2 bg-gray-50 rounded border-l-2 border-blue-500">
+                                        <strong>Fixed:</strong> Ancla el elemento de manera perpetua a las coordenadas
+                                        globales de la pantalla (viewport).
+                                    </div>
+                                    <div class="p-2 bg-gray-50 rounded border-l-2 border-green-500">
+                                        <strong>Sticky:</strong> Actúa como estático/relativo al hacer scroll, y se fija
+                                        automáticamente al cruzar la barrera declarada.
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="md:col-span-7 bg-idatDark text-gray-100 rounded-2xl p-6 font-mono text-xs md:text-sm overflow-auto custom-scrollbar shadow-inner relative flex flex-col justify-center min-h-[220px]">
+                                <div
+                                    class="absolute right-3 top-3 text-[10px] text-gray-400 bg-gray-800 px-2 py-0.5 rounded font-sans uppercase">
+                                    Sintaxis Contextual</div>
+                                <div class="space-y-2 text-xs">
+                                    <div class="text-gray-400">// Crea un puerto de anclaje local</div>
+                                    <div><span class="text-yellow-400">.padre-contenedor</span> {</div>
+                                    <div class="pl-6"><span class="text-blue-400">position</span>: <span
+                                            class="text-green-400">relative</span>;</div>
+                                    <div>}</div>
+
+                                    <div class="text-gray-400 mt-2">// Flota de manera libre dentro de .padre-contenedor
+                                    </div>
+                                    <div><span class="text-yellow-400">.badge-absoluto</span> {</div>
+                                    <div class="pl-6"><span class="text-blue-400">position</span>: <span
+                                            class="text-green-400">absolute</span>;</div>
+                                    <div class="pl-6"><span class="text-blue-400">top</span>: <span
+                                            class="text-green-400">-12px</span>;</div>
+                                    <div class="pl-6"><span class="text-blue-400">right</span>: <span
+                                            class="text-green-400">-12px</span>;</div>
+                                    <div>}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="text-xs text-idatMuted border-t border-gray-100 pt-3 flex justify-between flex-shrink-0">
+                        <span>Dato clave: Siempre asocia un z-index adecuado para controlar el orden de superposición
+                            espacial de las capas absolutas.</span>
+                        <span>Estructura Visual</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 7: Ejemplo 3 - Contexto de Coordenadas -->
+            <!-- ============================================== -->
+            <div id="slide-7"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col h-full justify-between">
+                    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">EJEMPLO
+                                3</span>
+                            <h2 class="text-xl font-black text-idatDark uppercase tracking-tight">Coordenadas: Relative
+                                + Absolute</h2>
+                        </div>
+                        <button onclick="toggleExample('example-coordinates')"
+                            class="text-xs bg-idatDark text-white px-4 py-1.5 rounded-full font-bold hover:bg-idatYellow hover:text-idatDark transition-all">
+                            💻 Alternar Código / Vista Previa
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch flex-1 min-h-0 my-2">
+                        <!-- Columna Izquierda: Controles del Experimento -->
+                        <div class="text-sm flex flex-col justify-between">
+                            <div>
+                                <p class="text-idatMuted leading-relaxed mb-4 text-xs md:text-sm">
+                                    <strong>Controlador Cartesian en Vivo:</strong> Manipula el posicionamiento absoluto
+                                    en tiempo real. Presiona los botones de abajo para reubicar la etiqueta flotante
+                                    (badge) utilizando coordenadas directas dentro de su contenedor relativo.
+                                </p>
+
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="updateCoords('top: -8px; right: -8px;')"
+                                        class="p-2 text-xs font-bold border rounded-lg bg-gray-50 hover:border-idatYellow transition-all">Arriba
+                                        Derecha</button>
+                                    <button onclick="updateCoords('top: -8px; left: -8px;')"
+                                        class="p-2 text-xs font-bold border rounded-lg bg-gray-50 hover:border-idatYellow transition-all">Arriba
+                                        Izquierda</button>
+                                    <button onclick="updateCoords('bottom: -8px; right: -8px;')"
+                                        class="p-2 text-xs font-bold border rounded-lg bg-gray-50 hover:border-idatYellow transition-all">Abajo
+                                        Derecha</button>
+                                    <button onclick="updateCoords('bottom: -8px; left: -8px;')"
+                                        class="p-2 text-xs font-bold border rounded-lg bg-gray-50 hover:border-idatYellow transition-all">Abajo
+                                        Izquierda</button>
+                                </div>
+                            </div>
+                            <div class="bg-idatLight p-3 rounded-2xl border text-xs text-idatMuted mt-3">
+                                <strong>Configuración CSS actual del badge:</strong><br>
+                                <code id="active-coord-css"
+                                    class="font-mono font-black text-idatDark">position: absolute; top: -8px; right: -8px;</code>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Contenedor interactivo -->
+                        <div
+                            class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm flex flex-col bg-white h-full min-h-[340px] md:h-auto">
+                            <div
+                                class="bg-gray-100 px-4 py-2 flex justify-between items-center border-b border-gray-200">
+                                <span id="label-coordinates" class="text-xs font-bold text-idatDark">Vista Previa
+                                    Interactiva</span>
+                                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            </div>
+
+                            <div
+                                class="p-4 flex-1 overflow-auto custom-scrollbar flex items-center justify-center bg-gray-50/50">
+                                <!-- VISTA PREVIA -->
+                                <div id="preview-coordinates" class="w-full">
+                                    <div
+                                        class="relative bg-white border border-gray-200 p-6 rounded-2xl shadow-md max-w-[280px] mx-auto">
+                                        <!-- Badge absoluto flotante dinámico -->
+                                        <span id="floating-badge"
+                                            class="absolute -top-2 -right-2 bg-idatYellow text-idatDark font-black text-[10px] px-2 py-1 rounded-lg tracking-widest shadow uppercase transition-all duration-300">
+                                            ¡NUEVO!
+                                        </span>
+
+                                        <h4 class="text-[10px] text-idatMuted font-bold uppercase tracking-wider">
+                                            Maestría Técnica</h4>
+                                        <h3 class="text-sm font-black text-idatDark mt-1">Linux Server Specialist</h3>
+                                        <p class="text-xs text-gray-500 mt-2 leading-relaxed">
+                                            Domina la administración de entornos Linux empresariales y arquitecturas de
+                                            alto rendimiento.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- CÓDIGO HTML/CSS -->
+                                <div id="code-coordinates"
+                                    class="hidden w-full h-full font-mono text-xs text-yellow-400 bg-idatDark p-4 rounded-xl overflow-auto custom-scrollbar">
+                                    <pre>&lt;<span class="text-blue-400">div</span> <span class="text-green-400">class</span>="<span class="text-white">tarjeta-curso</span>"&gt;
+  &lt;<span class="text-blue-400">span</span> <span class="text-green-400">class</span>="<span class="text-white">badge-flotante</span>"&gt;¡NUEVO!&lt;/<span class="text-blue-400">span</span>&gt;
+  &lt;<span class="text-blue-400">h3</span>&gt;Linux Server Specialist&lt;/<span class="text-blue-400">h3</span>&gt;
+&lt;/<span class="text-blue-400">div</span>&gt;
+
+<span class="text-gray-400">/* Hoja de Estilos CSS */</span>
+<span class="text-blue-400">.tarjeta-curso</span> {
+  <span class="text-green-400">position: relative;</span>
+  <span class="text-green-400">background-color: white;</span>
+  <span class="text-green-400">border: 1px solid #e5e7eb;</span>
+}
+
+<span class="text-blue-400">.badge-flotante</span> {
+  <span class="text-green-400">position: absolute;</span>
+  <span class="text-green-400" id="code-coord-value">top: -8px;</span>
+  <span class="text-green-400" id="code-coord-value-right">right: -8px;</span>
+}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 8: Ejemplo 4 - Fixed y Sticky -->
+            <!-- ============================================== -->
+            <div id="slide-8"
+                class="slide w-full bg-white rounded-3xl shadow-xl border border-gray-200 p-8 md:p-12 flex-col justify-between h-full">
+                <div class="flex flex-col h-full justify-between">
+                    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-idatYellow text-idatDark font-bold px-2.5 py-0.5 rounded text-xs">EJEMPLO
+                                4</span>
+                            <h2 class="text-xl font-black text-idatDark uppercase tracking-tight">Persistencia: Fixed y
+                                Sticky</h2>
+                        </div>
+                        <span class="text-xs text-idatMuted font-bold uppercase">Laboratorio</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch flex-1 min-h-0 my-2">
+                        <!-- Columna Izquierda: Explicación y Guía -->
+                        <div class="text-sm flex flex-col justify-between">
+                            <div>
+                                <p class="text-idatMuted leading-relaxed mb-4 text-xs md:text-sm">
+                                    <strong>Simulación de Navegación Persistente:</strong> Explora cómo actúan los
+                                    anclajes de visualización. Haz scroll hacia abajo dentro del visualizador gris a la
+                                    derecha.
+                                </p>
+                                <div class="space-y-3 text-xs">
+                                    <div class="p-3 bg-yellow-50 rounded-xl border border-idatYellow/20">
+                                        <strong>Cabecera Amarilla (Sticky):</strong> Se comporta de forma regular hasta
+                                        que alcanza el tope superior del contenedor (`top: 0`), donde se adhiere
+                                        firmemente.
+                                    </div>
+                                    <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+                                        <strong>Burbuja Azul (Fixed):</strong> Flota de manera inalterada en la esquina
+                                        inferior derecha del simulador, ajena a cualquier movimiento del scroll.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: El viewport simulado -->
+                        <div
+                            class="border border-gray-200 rounded-2xl overflow-hidden shadow-sm flex flex-col bg-white h-full min-h-[340px] md:h-auto">
+                            <div
+                                class="bg-gray-100 px-4 py-2 flex justify-between items-center border-b border-gray-200">
+                                <span class="text-xs font-bold text-idatDark">Usa el Scroll del Viewport de Abajo</span>
+                                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            </div>
+
+                            <!-- Viewport contenedor con scroll interno -->
+                            <div class="p-4 flex-1 overflow-auto bg-gray-50/50 flex justify-center items-center">
+                                <div class="relative bg-white border border-gray-200 rounded-2xl overflow-y-auto h-48 w-full max-w-xs shadow-inner custom-scrollbar"
+                                    id="viewport-scrollbox">
+
+                                    <!-- Header Sticky -->
+                                    <div
+                                        class="sticky top-0 bg-idatYellow text-idatDark font-black text-xs p-2 text-center shadow-md z-10 border-b border-idatDark/10">
+                                        📌 Menú Sticky de IDAT
+                                    </div>
+
+                                    <!-- Contenido Largo para Generar Scroll -->
+                                    <div class="p-3 space-y-4 text-[11px] text-gray-600">
+                                        <p class="font-bold text-idatDark">Bienvenido al Campus:</p>
+                                        <p>Desliza libremente este contenido para verificar de qué forma la cabecera
+                                            amarilla de arriba se mantiene estática en su posición de anclaje.</p>
+                                        <p>Las propiedades de posicionamiento avanzado permiten diseñar menús
+                                            persistentes, botones "Volver Arriba" y chats flotantes altamente
+                                            interactivos.</p>
+                                        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore
+                                            eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.
+                                        </p>
+                                        <p class="font-bold text-idatDark text-center">--- Fin del Scroll ---</p>
+                                    </div>
+
+                                    <!-- Botón Fixed Simulado dentro del viewport -->
+                                    <div class="absolute bottom-2 right-2 bg-blue-600 text-white font-bold p-2 rounded-full shadow-lg hover:bg-blue-700 transition-all cursor-pointer text-[10px] flex items-center gap-1 z-20"
+                                        onclick="showSuccessToast('Chat simulado iniciado de forma exitosa.')">
+                                        💬 Chat
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- DIAPOSITIVA 9: Cierre de Sesión / Agradecimiento -->
+            <!-- ============================================== -->
+            <div id="slide-9"
+                class="slide w-full bg-idatDark rounded-3xl shadow-xl border border-gray-900 p-8 md:p-12 flex-col justify-between h-full text-white">
+                <div class="flex flex-col items-center justify-center text-center my-auto">
+                    <div
+                        class="bg-idatYellow text-idatDark font-black px-6 py-2 rounded-full text-xs md:text-sm tracking-widest uppercase mb-6 animate-bounce">
+                        ¡DISEÑO COMPLETADO!
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                        Muchas Gracias por <br class="hidden md:block">su Atención
+                    </h2>
+                    <p class="text-gray-400 mt-4 max-w-xl text-sm md:text-base leading-relaxed">
+                        La arquitectura y el diseño profesional de interfaces comienzan controlando con destreza
+                        matemática el renderizado visual y posicional de los componentes web. ¡Nos vemos en los
+                        laboratorios de codificación de GitHub!
+                    </p>
+
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
+                        <div class="bg-gray-800/80 p-5 rounded-2xl border border-gray-700 text-left">
+                            <span class="text-idatYellow text-xs font-bold uppercase block tracking-wider mb-1.5">REPASO
+                                DE LA SESIÓN</span>
+                            <p class="text-xs md:text-sm text-gray-300">Descubrimos el algoritmo de la Cascada,
+                                calculamos especificidad de selectores combinadores y manipulamos coordenadas con
+                                Relative, Absolute, Fixed y Sticky.</p>
+                        </div>
+                        <div class="bg-gray-800/80 p-5 rounded-2xl border border-gray-700 text-left">
+                            <span class="text-idatYellow text-xs font-bold uppercase block tracking-wider mb-1.5">RETO
+                                PRÁCTICO</span>
+                            <p class="text-xs md:text-sm text-gray-300">Maquetar un menú de navegación persistente
+                                (Sticky) que incluya un botón flotante ("Volver Arriba") con posicionamiento Fixed en tu
+                                index.html.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="mt-6 pt-4 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 w-full gap-2 flex-shrink-0">
+                    <span>Ing. Jhon Chavez • <span class="text-idatYellow">Sesión 15: CSS Avanzado</span></span>
+                    <span>© 2026 IDAT. Todos los derechos reservados.</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer de Navegación e Indicadores (Altura Fija) -->
+    <footer
+        class="bg-white border-t border-gray-200 px-6 md:px-12 py-3 flex flex-col md:flex-row items-center justify-between gap-4 h-auto md:h-[72px] flex-shrink-0 z-50">
+        <!-- Paginación Izquierda -->
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-idatMuted font-bold tracking-wider uppercase">Progreso actual:</span>
+            <div
+                class="flex items-center gap-1.5 bg-idatLight border border-gray-200 rounded-full px-3 py-1 text-xs font-black text-idatDark">
+                <span id="current-slide-num">1</span> / <span id="total-slides-num">9</span>
+            </div>
+        </div>
+
+        <!-- Controles Centrales de Navegación -->
+        <div class="flex items-center gap-2">
+            <button id="btn-prev" onclick="changeSlide(-1)"
+                class="bg-idatDark hover:bg-idatYellow hover:text-idatDark text-white p-2.5 rounded-full transition-all duration-200 shadow disabled:opacity-30 disabled:pointer-events-none"
+                title="Diapositiva Anterior">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <!-- Indicadores circulares individuales -->
+            <div class="flex items-center gap-1.5 px-2" id="dots-container"></div>
+
+            <button id="btn-next" onclick="changeSlide(1)"
+                class="bg-idatDark hover:bg-idatYellow hover:text-idatDark text-white p-2.5 rounded-full transition-all duration-200 shadow disabled:opacity-30 disabled:pointer-events-none"
+                title="Siguiente Diapositiva">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Indicador Técnico Derecha (Atajos) -->
+        <div class="hidden lg:flex items-center gap-2 text-xs text-idatMuted">
+            <span class="font-bold">Atajos del teclado:</span>
+            <kbd
+                class="px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-idatDark font-mono font-bold shadow-sm">←</kbd>
+            <kbd
+                class="px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-idatDark font-mono font-bold shadow-sm">→</kbd>
+        </div>
+    </footer>
+
+    <!-- Notification Toast Container -->
+    <div id="toast"
+        class="fixed bottom-24 right-6 bg-idatDark text-idatYellow px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 text-xs font-bold border border-idatYellow/20 z-50">
+        <span class="text-base">🚀</span> <span id="toast-message">Estilos calculados correctamente.</span>
+    </div>
+
+    <script>
+        // Variables de Estado de la Diapositiva Activa
+        let currentSlide = 1;
+        const totalSlides = 9;
+
+        // Inicializar los indicadores (puntos) del Footer
+        function initDots() {
+            const container = document.getElementById('dots-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = `w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === 1 ? 'bg-idatYellow ring-2 ring-idatDark w-4' : 'bg-gray-300 hover:bg-gray-400'}`;
+                dot.title = `Ir a Diapositiva ${i}`;
+                dot.onclick = () => jumpToSlide(i);
+                container.appendChild(dot);
+            }
+        }
+
+        // Saltar directamente a una diapositiva
+        function jumpToSlide(num) {
+            if (num < 1 || num > totalSlides) return;
+
+            // Desactivar diapositiva vieja
+            document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+            document.getElementById(`slide-${currentSlide}`).classList.add('hidden');
+
+            // Activar nueva diapositiva
+            currentSlide = num;
+            document.getElementById(`slide-${currentSlide}`).classList.remove('hidden');
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+
+            // Actualizar interfaz del paginador
+            updateUI();
+        }
+
+        // Avanzar o Retroceder diapositivas
+        function changeSlide(direction) {
+            const target = currentSlide + direction;
+            jumpToSlide(target);
+        }
+
+        // Actualizar UI General del Paginador y Botones
+        function updateUI() {
+            // Contador numérico
+            document.getElementById('current-slide-num').innerText = currentSlide;
+            document.getElementById('total-slides-num').innerText = totalSlides;
+
+            // Estado de botones Prev/Next
+            document.getElementById('btn-prev').disabled = currentSlide === 1;
+            document.getElementById('btn-next').disabled = currentSlide === totalSlides;
+
+            // Actualizar clase de los indicadores de puntos
+            const dots = document.getElementById('dots-container').children;
+            for (let i = 0; i < dots.length; i++) {
+                const index = i + 1;
+                if (index === currentSlide) {
+                    dots[i].className = 'w-4 h-2.5 rounded-full transition-all duration-300 bg-idatYellow ring-2 ring-idatDark';
+                } else {
+                    dots[i].className = 'w-2.5 h-2.5 rounded-full transition-all duration-300 bg-gray-300 hover:bg-gray-400';
+                }
+            }
+        }
+
+        // Soporte de Teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Cambiar la vista de los ejemplos interactivos (Código vs Vista Previa)
+        function toggleExample(id) {
+            let previewEl, codeEl, labelEl;
+
+            if (id === 'example-adv-1') {
+                previewEl = document.getElementById('preview-combinators');
+                codeEl = document.getElementById('code-combinators');
+                labelEl = document.getElementById('label-combinators');
+            } else if (id === 'example-coordinates') {
+                previewEl = document.getElementById('preview-coordinates');
+                codeEl = document.getElementById('code-coordinates');
+                labelEl = document.getElementById('label-coordinates');
+            }
+
+            if (previewEl.classList.contains('hidden')) {
+                previewEl.classList.remove('hidden');
+                codeEl.classList.add('hidden');
+                labelEl.innerText = "Vista Previa Interactiva";
+            } else {
+                previewEl.classList.add('hidden');
+                codeEl.classList.remove('hidden');
+                labelEl.innerText = "Código HTML / Estilos CSS";
+            }
+        }
+
+        // Lógica para el Sandbox de Especificidad en la Diapositiva 5
+        let specRules = {
+            tag: false,
+            class: false,
+            id: false
+        };
+
+        function toggleSpecificity(type) {
+            specRules[type] = !specRules[type];
+
+            const btn = document.getElementById(`spec-btn-${type}`);
+            const textPara = document.getElementById('target-paragraph');
+            const winnerLabel = document.getElementById('winner-rule-label');
+
+            // Modificar la estética del botón interactivo
+            if (specRules[type]) {
+                btn.classList.add('ring-2', 'ring-idatYellow', 'bg-yellow-50/50');
+            } else {
+                btn.classList.remove('ring-2', 'ring-idatYellow', 'bg-yellow-50/50');
+            }
+
+            // Evaluar la jerarquía de especificidad de forma matemática:
+            // ID (Peso 100) > Class (Peso 10) > Tag (Peso 1)
+            if (specRules.id) {
+                textPara.style.color = 'green';
+                winnerLabel.innerText = "ID (Peso 0.1.0.0) - Gana Verde";
+                winnerLabel.className = "text-green-500 font-bold";
+            } else if (specRules.class) {
+                textPara.style.color = 'orange';
+                winnerLabel.innerText = "Clase (Peso 0.0.1.0) - Gana Naranja";
+                winnerLabel.className = "text-orange-500 font-bold";
+            } else if (specRules.tag) {
+                textPara.style.color = 'red';
+                winnerLabel.innerText = "Etiqueta (Peso 0.0.0.1) - Gana Rojo";
+                winnerLabel.className = "text-red-500 font-bold";
+            } else {
+                textPara.style.color = '#111827';
+                winnerLabel.innerText = "Ninguna - Estilo por Defecto";
+                winnerLabel.className = "text-gray-400 font-bold";
+            }
+        }
+
+        // Lógica interactiva para la diapositiva 4 (Combinadores)
+        function highlightCombinator(type) {
+            const p1 = document.getElementById('cont-p1');
+            const p2 = document.getElementById('cont-p2');
+            const p3 = document.getElementById('cont-p3');
+
+            // Limpiar clases previas
+            p1.className = "text-gray-600 transition-all duration-200 p-1 rounded";
+            p2.className = "text-gray-600 transition-all duration-200 p-1 rounded";
+            p3.className = "text-gray-400 italic transition-all duration-200 p-1 rounded";
+
+            if (type === 'child') {
+                p1.classList.add('bg-yellow-100', 'border-l-4', 'border-idatYellow', 'text-idatDark', 'font-semibold');
+                p2.classList.add('bg-yellow-100', 'border-l-4', 'border-idatYellow', 'text-idatDark', 'font-semibold');
+                showSuccessToast('Seleccionados los dos hijos directos.');
+            } else if (type === 'sibling') {
+                p1.classList.add('bg-idatDark', 'text-idatYellow', 'font-black', 'px-2');
+                showSuccessToast('Seleccionado hermano adyacente inmediato.');
+            } else {
+                showSuccessToast('Filtro de selectores reiniciado.');
+            }
+        }
+
+        // Lógica interactiva para la diapositiva 7 (Coordenadas)
+        function updateCoords(cssRule) {
+            const badge = document.getElementById('floating-badge');
+            const codeValue = document.getElementById('code-coord-value');
+            const codeValueRight = document.getElementById('code-coord-value-right');
+            const cssDisplay = document.getElementById('active-coord-css');
+
+            // Resetear inline styles del badge
+            badge.style.top = 'auto';
+            badge.style.bottom = 'auto';
+            badge.style.left = 'auto';
+            badge.style.right = 'auto';
+
+            // Separar reglas para asignar inline style en JS
+            const rules = cssRule.split(';');
+            rules.forEach(rule => {
+                if (!rule.trim()) return;
+                const [prop, val] = rule.split(':');
+                badge.style[prop.trim()] = val.trim();
+            });
+
+            // Actualizar visualizaciones del código fuente de ejemplo
+            cssDisplay.innerText = `position: absolute; ${cssRule}`;
+
+            const val1 = rules[0].trim();
+            const val2 = rules[1].trim();
+            codeValue.innerText = val1 + ';';
+            codeValueRight.innerText = val2 + ';';
+
+            showSuccessToast('Coordenadas de posicionamiento actualizadas.');
+        }
+
+        // Mostrar feedback de notificaciones Toast
+        function showSuccessToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Inicializar en la carga del DOM
+        window.onload = function () {
+            initDots();
+            updateUI();
+        };
+    </script>
+</body>
+
+</html>
